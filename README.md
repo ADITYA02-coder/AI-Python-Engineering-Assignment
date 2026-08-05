@@ -1,89 +1,85 @@
 # Legal Document RAG Assistant
 
-A Retrieval-Augmented Generation (RAG) application that answers questions using only information retrieved from the supplied legal PDF documents.
+A Retrieval-Augmented Generation (RAG) application that answers questions using only the supplied Supreme Court legal documents. The system retrieves relevant document chunks and generates grounded answers with source information.
 
 ## Architecture
 
 ```text
 PDF Documents
-      ↓
+     ↓
 PyMuPDF Text Extraction
-      ↓
+     ↓
 Text Cleaning & Chunking
-      ↓
-Sentence Transformers
-(all-MiniLM-L6-v2)
-      ↓
+     ↓
+Sentence Transformer Embeddings
+     ↓
 Qdrant Vector Database
-      ↓
-User Question
-      ↓
-Query Embedding
-      ↓
-Similarity Search
-      ↓
-Retrieved Document Chunks
-      ↓
-OpenRouter Free LLM
-      ↓
+     ↓
+Semantic Retrieval
+     ↓
+Retrieved Legal Context
+     ↓
+OpenRouter LLM
+     ↓
 Grounded Answer + Sources
+     ↓
+Streamlit UI
 ```
 
-## Technologies
+## Libraries & Technologies
 
-* Python 3.11+
-* Streamlit — web interface
-* PyMuPDF — PDF text extraction
-* Sentence Transformers — text embeddings
-* Qdrant — local vector database
-* OpenRouter — LLM API
-* Requests — API communication
-* python-dotenv — environment configuration
+* **Python** — Core application
+* **Streamlit** — Web interface
+* **PyMuPDF (fitz)** — PDF text extraction
+* **Sentence Transformers** — Text embeddings
+* **Qdrant** — Local vector database and similarity search
+* **OpenRouter API** — LLM-based answer generation
+* **Requests** — API communication
+* **python-dotenv** — Environment variable management
+* **PyTorch / Torchvision** — ML dependencies
 
 ## Embedding Model
 
-`sentence-transformers/all-MiniLM-L6-v2`
+**`sentence-transformers/all-MiniLM-L6-v2`**
 
-The model generates 384-dimensional embeddings, which are stored in the Qdrant `legal_documents` collection using cosine similarity.
-
-## Key Features
-
-* Processes all supplied PDF documents.
-* Splits extracted text into overlapping chunks.
-* Generates vector embeddings.
-* Stores and retrieves chunks using Qdrant.
-* Generates answers using an OpenRouter free model.
-* Displays document name, PDF page, printed page, similarity score, and retrieved text.
-* Restricts generated answers to retrieved document context.
-* Clearly reports when information is unavailable in the supplied documents.
+The model converts document chunks and user questions into **384-dimensional embeddings**. Qdrant uses cosine similarity to retrieve the most relevant chunks.
 
 ## Assumptions
 
-* The supplied PDFs contain machine-readable text.
-* Qdrant is used locally through persistent storage.
-* The application is intended to answer questions based only on the supplied documents.
-* The OpenRouter API key is provided through an environment variable.
+* Answers must be based only on the supplied legal PDF documents.
+* The supplied PDFs contain extractable text.
+* Retrieved context is sufficient for the LLM to generate a grounded answer.
+* If relevant information cannot be found in the supplied documents, the system should not generate an unsupported answer.
+* The OpenRouter API key is stored locally in `.env` and is not committed to GitHub.
 
-## Setup
+## How to Run
+
+### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/ADITYA02-coder/AI-Python-Engineering-Assignment.git
 cd pdf-rag-assignment
+```
 
+### 2. Create and activate a virtual environment
+
+```bash
 python -m venv venv
 ```
 
-### Windows
+Windows PowerShell:
 
 ```powershell
-venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
+
+### 4. Configure environment variables
 
 Create a `.env` file:
 
@@ -91,24 +87,18 @@ Create a `.env` file:
 OPENROUTER_API_KEY=your_api_key_here
 ```
 
-Index the documents:
+### 5. Index the documents
 
 ```bash
 python -m app.vector_store
 ```
 
-Run the application:
+### 6. Run the application
 
 ```bash
 python -m streamlit run app/main.py
 ```
 
-Open:
+Open the displayed local URL in your browser.
 
-```text
-http://localhost:8501
-```
-
-## Citation & Grounding
-
-Each response displays the retrieved source documents, page information, similarity score, and the exact retrieved text used as context. If the required information cannot be found in the supplied documents, the application reports that the information is unavailable rather than fabricating an answer.
+**Note:** `.env`, the virtual environment, and generated local vector-storage files should remain excluded through `.gitignore`.
